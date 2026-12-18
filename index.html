@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EGYTECH | إكسسوارات الموبايل</title>
+  <style>
+    :root { --primary:#0052A5; --primary-dark:#003b78; --accent:#e63946; --bg:#f4f6f9; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+    body { background:var(--bg); color:var(--text); line-height:1.6; }
+    header { background:var(--card); border-bottom:3px solid var(--primary); position:sticky; top:0; z-index:50; }
+    .nav { max-width:1150px; margin:auto; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand { font-size:1.5rem; font-weight:800; color:var(--primary); }
+    .brand span { color:var(--accent); }
+    .search-box { flex:1; min-width:190px; max-width:420px; }
+    .search-box input { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:10px; }
+    .cart-btn { background:var(--primary); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .hero { background:linear-gradient(135deg,var(--primary) 0%,#0077e6 100%); color:#fff; padding:38px 18px; text-align:center; }
+    .container { max-width:1150px; margin:24px auto; padding:0 18px 60px; }
+    .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .cat-btn { background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600; }
+    .cat-btn.active,.cat-btn:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; }
+    .badge { display:inline-block; background:#fff1f2; color:var(--accent); font-size:.78rem; font-weight:700; padding:3px 9px; border-radius:999px; margin-bottom:8px; }
+    .thumb { height:110px; background:#eef3f9; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2.4rem; margin-bottom:10px; }
+    .title { font-weight:700; font-size:1.05rem; margin-bottom:4px; }
+    .desc { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
+    .price-row { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+    .price { font-size:1.15rem; font-weight:800; color:var(--primary); }
+    .old { color:var(--muted); text-decoration:line-through; font-size:.9rem; }
+    .add-btn { width:100%; background:var(--primary); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:100; }
+    .drawer { position:fixed; top:0; left:0; width:min(420px,100vw); height:100vh; background:#fff; z-index:101; padding:20px; overflow-y:auto; display:none; }
+    .drawer.open,.drawer-backdrop.open { display:block; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding:10px 0; }
+    .qty-controls button { width:26px; height:26px; border:1px solid var(--border); background:#f9fafb; border-radius:6px; cursor:pointer; font-weight:700; }
+    .form-group { margin-top:12px; }
+    .form-group label { display:block; font-size:.88rem; font-weight:700; margin-bottom:4px; }
+    .form-group input,.form-group select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; }
+    .wa-btn { width:100%; margin-top:14px; background:#16a34a; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; }
+    footer { text-align:center; padding:22px 16px; color:var(--muted); border-top:1px solid var(--border); background:var(--card); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">EGY<span>TECH</span></div>
+      <div class="search-box"><input id="searchInput" type="text" placeholder="ابحث عن شاحن، باوربنك، سماعة، ساعة..." /></div>
+      <button class="cart-btn" onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+  <section class="hero">
+    <h1>إكسسوارات موبايل أصلية بضمان</h1>
+    <p>شواحن سريعة، باوربنك، سماعات، وساعات ذكية — توصيل لجميع محافظات مصر والدفع عند الاستلام.</p>
+  </section>
+  <main class="container">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+  <div class="drawer-backdrop" id="backdrop" onclick="toggleCart(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>سلة المشتريات</h3>
+      <button onclick="toggleCart(false)" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="margin-top:14px;font-weight:800;font-size:1.1rem;">الإجمالي: <span id="cartTotal">0</span> ج.م</div>
+    <div class="form-group"><label>الاسم بالكامل *</label><input id="custName" type="text" placeholder="مثال: محمود أحمد" /></div>
+    <div class="form-group"><label>رقم الموبايل *</label><input id="custPhone" type="tel" placeholder="01xxxxxxxxx" /></div>
+    <div class="form-group"><label>المحافظة</label><select id="custGov"><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>الشرقية</option><option>الغربية</option><option>محافظة أخرى</option></select></div>
+    <div class="form-group"><label>العنوان بالتفصيل *</label><input id="custAddr" type="text" placeholder="الشارع، رقم العمارة، علامة مميزة" /></div>
+    <button class="wa-btn" onclick="sendWhatsAppOrder()">إتمام الطلب عبر واتساب</button>
+  </aside>
+  <footer>EGYTECH © 2026 — واتساب الطلبات: 01105948196</footer>
+  <script>
+    const WHATSAPP_NUMBER = "201105948196";
+    const products = [
+      { id:1, name:"شاحن سريع 65W GaN", cat:"شواحن", price:850, old:1050, icon:"🔌", badge:"خصم", desc:"منفذ Type-C + USB متوافق مع الموبايلات واللابتوب." },
+      { id:2, name:"باوربنك 20000mAh PD", cat:"باوربنك", price:1450, old:1700, icon:"🔋", badge:"الأكثر مبيعاً", desc:"شحن سريع ثنائي الاتجاه مع شاشة نسبة البطارية." },
+      { id:3, name:"سماعة لاسلكية ANC", cat:"سماعات", price:950, old:1200, icon:"🎧", badge:"جديد", desc:"عزل ضوضاء، مايك واضح للمكالمات، بطارية طويلة." },
+      { id:4, name:"ساعة ذكية AMOLED", cat:"ساعات ذكية", price:1650, old:1950, icon:"⌚", badge:"عرض خاص", desc:"إشعارات المكالمات، متابعة الرياضة، مقاومة لرذاذ الماء." }
+    ];
+    const categories = ["الكل","شواحن","باوربنك","سماعات","ساعات ذكية"];
+    let activeCat = "الكل", cart = [];
+    function renderCats(){ document.getElementById("cats").innerHTML = categories.map(c => `<button class="cat-btn ${c===activeCat?"active":""}" onclick="setCat('${c}')">${c}</button>`).join(""); }
+    function setCat(c){ activeCat=c; renderCats(); renderProducts(); }
+    function renderProducts(){
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = products.filter(p => (activeCat==="الكل"||p.cat===activeCat) && (!q||p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));
+      document.getElementById("grid").innerHTML = list.map(p => `<div class="card"><div><span class="badge">${p.badge}</span><div class="thumb">${p.icon}</div><div class="title">${p.name}</div><div class="desc">${p.desc}</div></div><div><div class="price-row"><span class="price">${p.price} ج.م</span><span class="old">${p.old} ج.م</span></div><button class="add-btn" onclick="addToCart(${p.id})">أضف إلى السلة</button></div></div>`).join("") || "<p>لا توجد منتجات مطابقة.</p>";
+    }
+    function addToCart(id){ const it=cart.find(x=>x.id===id); if(it) it.qty++; else cart.push({...products.find(x=>x.id===id),qty:1}); renderCart(); toggleCart(true); }
+    function changeQty(id,d){ const it=cart.find(x=>x.id===id); if(!it) return; it.qty+=d; if(it.qty<=0) cart=cart.filter(x=>x.id!==id); renderCart(); }
+    function renderCart(){
+      document.getElementById("cartCount").textContent = cart.reduce((s,i)=>s+i.qty,0);
+      document.getElementById("cartTotal").textContent = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(i=>`<div class="cart-item"><div><div style="font-weight:700;">${i.name}</div><div style="font-size:.85rem;color:#6b7280;">${i.price} ج.م</div></div><div class="qty-controls"><button onclick="changeQty(${i.id},-1)">-</button><span style="margin:0 6px;font-weight:700;">${i.qty}</span><button onclick="changeQty(${i.id},1)">+</button></div></div>`).join("") : "<p style='color:#6b7280;'>السلة فارغة حالياً.</p>";
+    }
+    function toggleCart(open){ document.getElementById("drawer").classList.toggle("open",open); document.getElementById("backdrop").classList.toggle("open",open); }
+    function sendWhatsAppOrder(){
+      if(!cart.length) return alert("أضف منتجاً واحداً على الأقل للسلة.");
+      const name=document.getElementById("custName").value.trim(), phone=document.getElementById("custPhone").value.trim(), gov=document.getElementById("custGov").value, addr=document.getElementById("custAddr").value.trim();
+      if(!name||!phone||!addr) return alert("من فضلك أكمل الاسم ورقم الموبايل والعنوان.");
+      const lines = cart.map(i=>`• ${i.name} × ${i.qty} = ${i.price*i.qty} ج.م`).join("%0A");
+      const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      const msg = `طلب جديد - متجر EGYTECH%0Aالاسم: ${encodeURIComponent(name)}%0Aالموبايل: ${encodeURIComponent(phone)}%0Aالمحافظة: ${encodeURIComponent(gov)}%0Aالعنوان: ${encodeURIComponent(addr)}%0A%0Aالمنتجات:%0A${lines}%0A%0Aالإجمالي: ${total} ج.م`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`,"_blank");
+    }
+    document.getElementById("searchInput").addEventListener("input",renderProducts);
+    renderCats(); renderProducts(); renderCart();
+  </script>
+</body>
+</html>
