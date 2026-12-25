@@ -7,24 +7,29 @@
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:#f5f6f8;color:#111}
-    header{position:sticky;top:0;z-index:10;background:#111;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+    header{position:sticky;top:0;z-index:10;background:#111;color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
     header h1{margin:0;font-size:1.1rem}
-    header input{flex:1;max-width:260px;padding:8px 10px;border-radius:8px;border:0}
-    .cart-btn{background:#00a859;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    header input{flex:1;min-width:140px;max-width:240px;padding:8px 10px;border-radius:8px;border:0}
+    .hdr-actions{display:flex;gap:8px;align-items:center}
+    .btn{border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+    .cart-btn{background:#00a859;color:#fff}
+    .admin-btn{background:#2563eb;color:#fff}
     #cats{display:flex;gap:8px;overflow:auto;padding:10px 16px;background:#fff;border-bottom:1px solid #e5e7eb}
     #cats button{border:1px solid #d1d5db;background:#fff;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
     #cats button.active{background:#111;color:#fff;border-color:#111}
-    #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:16px}
+    #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;padding:16px}
     .card{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-    .thumb{font-size:2.2rem;text-align:center;padding:8px 0}
+    .thumb{height:125px;display:flex;align-items:center;justify-content:center;background:#f9fafb;border-radius:8px;overflow:hidden;font-size:2.4rem}
+    .thumb img{width:100%;height:100%;object-fit:cover}
     .title{font-size:.92rem;font-weight:700;line-height:1.35}
+    .desc{font-size:.78rem;color:#555;line-height:1.35}
     .price{font-weight:700;color:#00a859}
     .card button{margin-top:auto;background:#111;color:#fff;border:0;padding:9px;border-radius:8px;cursor:pointer;font-weight:700}
-    #cartDrawer{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,.18);padding:16px;display:none;flex-direction:column;gap:10px;z-index:30;overflow:auto}
-    #cartDrawer.open{display:flex}
-    .row{display:flex;justify-content:space-between;align-items:center}
-    input,select{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px}
-    .send-btn{width:100%;background:#25d366;color:#fff;border:0;padding:11px;border-radius:8px;font-weight:700;margin-top:10px;cursor:pointer}
+    .drawer{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,.18);padding:16px;display:none;flex-direction:column;gap:10px;z-index:30;overflow:auto}
+    .drawer.open{display:flex}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    input,select{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;font-family:inherit}
+    .send-btn{width:100%;background:#25d366;color:#fff;border:0;padding:11px;border-radius:8px;font-weight:700;margin-top:8px;cursor:pointer}
     footer{text-align:center;padding:18px;color:#666;font-size:.85rem}
   </style>
 </head>
@@ -32,13 +37,16 @@
   <header>
     <h1>EGYTECH</h1>
     <input id="searchInput" type="search" placeholder="ابحث عن منتج..." oninput="renderProducts()" />
-    <button class="cart-btn" onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
+    <div class="hdr-actions">
+      <a class="btn admin-btn" href="/admin/">لوحة الإدارة</a>
+      <button class="btn cart-btn" onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
+    </div>
   </header>
 
   <div id="cats"></div>
   <main id="grid"></main>
 
-  <aside id="cartDrawer">
+  <aside id="cartDrawer" class="drawer">
     <div class="row">
       <strong>سلة المشتريات</strong>
       <button onclick="toggleCart(false)">إغلاق</button>
@@ -61,16 +69,74 @@
 
   <script>
     const WHATSAPP_NUMBER = "201105948196";
-    const products = [
-      { id: 1, name: "ساعة ذكية Haino Teko SQ-18 بـ 3 أستيك", cat: "ساعات ذكية", price: 0, oldPrice: 0, icon: "⌚" },
-      { id: 2, name: "باوربنك Joyroom JR-PBM08 Pro 10000mAh", cat: "باورينك", price: 0, oldPrice: 0, icon: "🔋" }
+    const GITHUB_REPO = "egytech1983/EGYTECH";
+    const GITHUB_BRANCH = "main";
+
+    const fallbackProducts = [
+      {
+        id: 1,
+        name: "ساعة ذكية هاينو تيكو SQ-18 فاخرة للرجال بـ 3 أستيك - أسود",
+        cat: "ساعات ذكية",
+        price: 1695,
+        desc: "ساعة ذكية مقاومة للرذاذ والمطر بشاشة AMOLED مقاومة للخدش، مكالمات بلوتوث، 3 أستيكات قابلة للتبديل، خلفيات AI، وأوضاع رياضية.",
+        img: "",
+        icon: "⌚"
+      },
+      {
+        id: 2,
+        name: "باوربنك جوي روم JR-PBM08 Pro مغناطيسي لاسلكي 22.5 واط 10000 مللي أمبير",
+        cat: "باورينك",
+        price: 1325,
+        desc: "باوربنك مغناطيسي لاسلكي 10000mAh، تصميم نحيف 1.4 سم بهيكل ألومنيوم، مغناطيس 10N، ومدخلا Type-C وLightning.",
+        img: "",
+        icon: "🔋"
+      }
     ];
+
     const categories = ["الكل", "شواحن", "باورينك", "سماعات", "ساعات ذكية"];
-    let activeCat = "الكل", cart = [];
+    let activeCat = "الكل", cart = [], products = fallbackProducts.slice();
+
+    function normalizeProduct(p, idx) {
+      const cat = p.cat || p.category || "شواحن";
+      const iconMap = { "شواحن": "🔌", "باورينك": "🔋", "باوربنك": "🔋", "سماعات": "🎧", "ساعات ذكية": "⌚" };
+      return {
+        id: p.id || (idx + 1),
+        name: p.name || "منتج",
+        cat,
+        price: Number(p.price || 0),
+        desc: p.desc || p.description || "",
+        img: p.img || p.image || "",
+        icon: iconMap[cat] || "📦"
+      };
+    }
+
+    async function loadCmsProducts() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/products?ref=${GITHUB_BRANCH}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files) || !files.length) return;
+
+        const jsonFiles = files.filter(f => f.type === "file" && f.name.endsWith(".json") && f.download_url);
+        if (!jsonFiles.length) return;
+
+        const loaded = await Promise.all(
+          jsonFiles.map(async (f, i) => {
+            const r = await fetch(f.download_url, { cache: "no-store" });
+            const data = await r.json();
+            return normalizeProduct(data, i);
+          })
+        );
+
+        if (loaded.length) {
+          products = loaded.sort((a, b) => Number(b.id) - Number(a.id));
+          renderProducts();
+        }
+      } catch {}
+    }
 
     function renderCats() {
       const el = document.getElementById("cats");
-      if (!el) return;
       el.innerHTML = categories.map(c => `<button class="${activeCat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`).join("");
     }
 
@@ -80,12 +146,23 @@
       renderProducts();
     }
 
+    function thumbHtml(p) {
+      if (p.img) return `<img src="${p.img}" alt="${p.name}" onerror="this.parentElement.innerHTML='${p.icon || "📦"}'" />`;
+      return p.icon || "📦";
+    }
+
     function renderProducts() {
-      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-      const list = products.filter(p => (activeCat === "الكل" || p.cat === activeCat) && p.name.toLowerCase().includes(q));
-      const grid = document.getElementById("grid");
-      if (!grid) return;
-      grid.innerHTML = list.map(p => `<div class="card"><div class="thumb">${p.icon}</div><div class="title">${p.name}</div><div class="price">${p.price} ج.م</div><button onclick="addToCart(${p.id})">أضف للسلة</button></div>`).join("");
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = products.filter(p => (activeCat === "الكل" || p.cat === activeCat) && (p.name + " " + p.desc).toLowerCase().includes(q));
+      document.getElementById("grid").innerHTML = list.map(p => `
+        <div class="card">
+          <div class="thumb">${thumbHtml(p)}</div>
+          <div class="title">${p.name}</div>
+          ${p.desc ? `<div class="desc">${p.desc}</div>` : ""}
+          <div class="price">${p.price > 0 ? `${p.price} ج.م` : "السعر عند الطلب"}</div>
+          <button onclick="addToCart(${p.id})">أضف للسلة</button>
+        </div>
+      `).join("");
     }
 
     function addToCart(id) {
@@ -106,27 +183,21 @@
     }
 
     function renderCart() {
-      const count = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const cEl = document.getElementById("cartCount");
-      const tEl = document.getElementById("cartTotal");
-      const iEl = document.getElementById("cartItems");
-      if (cEl) cEl.textContent = count;
-      if (tEl) tEl.textContent = total;
-      if (iEl) iEl.innerHTML = cart.map(i => `<div class="row" style="font-size:.85rem;margin:6px 0"><span>${i.name} × ${i.qty} — ${i.price * i.qty} ج.م</span><span><button onclick="changeQty(${i.id},-1)">-</button><button onclick="changeQty(${i.id},1)">+</button></span></div>`).join("");
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartTotal").textContent = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartItems").innerHTML = cart.map(i => `<div class="row" style="font-size:.85rem;margin:6px 0"><span>${i.name} × ${i.qty} — ${i.price * i.qty} ج.م</span><span><button onclick="changeQty(${i.id},-1)">-</button><button onclick="changeQty(${i.id},1)">+</button></span></div>`).join("");
     }
 
     function toggleCart(open) {
-      const el = document.getElementById("cartDrawer");
-      if (el) el.classList.toggle("open", open);
+      document.getElementById("cartDrawer").classList.toggle("open", open);
     }
 
     function sendWhatsAppOrder() {
       if (!cart.length) return alert("أضف منتجاً واحداً على الأقل للسلة");
-      const name = document.getElementById("custName")?.value.trim() || "";
-      const phone = document.getElementById("custPhone")?.value.trim() || "";
-      const gov = document.getElementById("custGov")?.value || "";
-      const addr = document.getElementById("custAddr")?.value.trim() || "";
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const gov = document.getElementById("custGov").value;
+      const addr = document.getElementById("custAddr").value.trim();
       if (!name || !phone || !addr) return alert("اكتب الاسم والموبايل والعنوان");
       const lines = cart.map(i => `- ${i.name} x ${i.qty} (${i.price * i.qty} ج.م)`).join("\n");
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -137,6 +208,7 @@
     renderCats();
     renderProducts();
     renderCart();
+    loadCmsProducts();
   </script>
 </body>
 </html>
