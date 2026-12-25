@@ -1,7 +1,7 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: egytech1983/EGYTECH
   branch: main
-
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
 
