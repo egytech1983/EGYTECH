@@ -1,79 +1,142 @@
-<script>
-  const WHATSAPP_NUMBER = "201105948196";
-  const products = [
-    { id: 1, name: "ساعة ذكية Haino Teko SQ-18 بـ 3 أستيك", cat: "ساعات ذكية", price: 0, oldPrice: 0, icon: "⌚" },
-    { id: 2, name: "باوربنك Joyroom JR-PBM08 Pro 10000mAh", cat: "باورينك", price: 0, oldPrice: 0, icon: "🔋" }
-  ];
-  const categories = ["الكل", "شواحن", "باورينك", "سماعات", "ساعات ذكية"];
-  let activeCat = "الكل", cart = [];
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EGYTECH</title>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:#f5f6f8;color:#111}
+    header{position:sticky;top:0;z-index:10;background:#111;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:1.1rem}
+    header input{flex:1;max-width:260px;padding:8px 10px;border-radius:8px;border:0}
+    .cart-btn{background:#00a859;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    #cats{display:flex;gap:8px;overflow:auto;padding:10px 16px;background:#fff;border-bottom:1px solid #e5e7eb}
+    #cats button{border:1px solid #d1d5db;background:#fff;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+    #cats button.active{background:#111;color:#fff;border-color:#111}
+    #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:16px}
+    .card{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+    .thumb{font-size:2.2rem;text-align:center;padding:8px 0}
+    .title{font-size:.92rem;font-weight:700;line-height:1.35}
+    .price{font-weight:700;color:#00a859}
+    .card button{margin-top:auto;background:#111;color:#fff;border:0;padding:9px;border-radius:8px;cursor:pointer;font-weight:700}
+    #cartDrawer{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,.18);padding:16px;display:none;flex-direction:column;gap:10px;z-index:30;overflow:auto}
+    #cartDrawer.open{display:flex}
+    .row{display:flex;justify-content:space-between;align-items:center}
+    input,select{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px}
+    .send-btn{width:100%;background:#25d366;color:#fff;border:0;padding:11px;border-radius:8px;font-weight:700;margin-top:10px;cursor:pointer}
+    footer{text-align:center;padding:18px;color:#666;font-size:.85rem}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EGYTECH</h1>
+    <input id="searchInput" type="search" placeholder="ابحث عن منتج..." oninput="renderProducts()" />
+    <button class="cart-btn" onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
+  </header>
 
-  function renderCats() {
-    const el = document.getElementById("cats");
-    if (!el) return;
-    el.innerHTML = categories.map(c => `<button class="${activeCat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`).join("");
-  }
+  <div id="cats"></div>
+  <main id="grid"></main>
 
-  function setCat(c) {
-    activeCat = c;
+  <aside id="cartDrawer">
+    <div class="row">
+      <strong>سلة المشتريات</strong>
+      <button onclick="toggleCart(false)">إغلاق</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="row"><strong>الإجمالي:</strong><strong><span id="cartTotal">0</span> ج.م</strong></div>
+    <input id="custName" placeholder="الاسم" />
+    <input id="custPhone" placeholder="رقم الموبايل" />
+    <select id="custGov">
+      <option value="القاهرة">القاهرة</option>
+      <option value="الجيزة">الجيزة</option>
+      <option value="الإسكندرية">الإسكندرية</option>
+      <option value="محافظة أخرى">محافظة أخرى</option>
+    </select>
+    <input id="custAddr" placeholder="العنوان بالتفصيل" />
+    <button class="send-btn" onclick="sendWhatsAppOrder()">إرسال الطلب واتساب</button>
+  </aside>
+
+  <footer>EGYTECH</footer>
+
+  <script>
+    const WHATSAPP_NUMBER = "201105948196";
+    const products = [
+      { id: 1, name: "ساعة ذكية Haino Teko SQ-18 بـ 3 أستيك", cat: "ساعات ذكية", price: 0, oldPrice: 0, icon: "⌚" },
+      { id: 2, name: "باوربنك Joyroom JR-PBM08 Pro 10000mAh", cat: "باورينك", price: 0, oldPrice: 0, icon: "🔋" }
+    ];
+    const categories = ["الكل", "شواحن", "باورينك", "سماعات", "ساعات ذكية"];
+    let activeCat = "الكل", cart = [];
+
+    function renderCats() {
+      const el = document.getElementById("cats");
+      if (!el) return;
+      el.innerHTML = categories.map(c => `<button class="${activeCat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCats();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const list = products.filter(p => (activeCat === "الكل" || p.cat === activeCat) && p.name.toLowerCase().includes(q));
+      const grid = document.getElementById("grid");
+      if (!grid) return;
+      grid.innerHTML = list.map(p => `<div class="card"><div class="thumb">${p.icon}</div><div class="title">${p.name}</div><div class="price">${p.price} ج.م</div><button onclick="addToCart(${p.id})">أضف للسلة</button></div>`).join("");
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const it = cart.find(x => x.id === id);
+      if (it) it.qty += 1; else cart.push({ ...p, qty: 1 });
+      renderCart();
+      toggleCart(true);
+    }
+
+    function changeQty(id, d) {
+      const it = cart.find(x => x.id === id);
+      if (!it) return;
+      it.qty += d;
+      if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const cEl = document.getElementById("cartCount");
+      const tEl = document.getElementById("cartTotal");
+      const iEl = document.getElementById("cartItems");
+      if (cEl) cEl.textContent = count;
+      if (tEl) tEl.textContent = total;
+      if (iEl) iEl.innerHTML = cart.map(i => `<div class="row" style="font-size:.85rem;margin:6px 0"><span>${i.name} × ${i.qty} — ${i.price * i.qty} ج.م</span><span><button onclick="changeQty(${i.id},-1)">-</button><button onclick="changeQty(${i.id},1)">+</button></span></div>`).join("");
+    }
+
+    function toggleCart(open) {
+      const el = document.getElementById("cartDrawer");
+      if (el) el.classList.toggle("open", open);
+    }
+
+    function sendWhatsAppOrder() {
+      if (!cart.length) return alert("أضف منتجاً واحداً على الأقل للسلة");
+      const name = document.getElementById("custName")?.value.trim() || "";
+      const phone = document.getElementById("custPhone")?.value.trim() || "";
+      const gov = document.getElementById("custGov")?.value || "";
+      const addr = document.getElementById("custAddr")?.value.trim() || "";
+      if (!name || !phone || !addr) return alert("اكتب الاسم والموبايل والعنوان");
+      const lines = cart.map(i => `- ${i.name} x ${i.qty} (${i.price * i.qty} ج.م)`).join("\n");
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = `طلب جديد - متجر EGYTECH\nالاسم: ${name}\nالموبايل: ${phone}\nالمحافظة: ${gov}\nالعنوان: ${addr}\nالمنتجات:\n${lines}\nالإجمالي: ${total} ج.م`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
     renderCats();
     renderProducts();
-  }
-
-  function renderProducts() {
-    const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-    const list = products.filter(p => (activeCat === "الكل" || p.cat === activeCat) && p.name.toLowerCase().includes(q));
-    const grid = document.getElementById("grid");
-    if (!grid) return;
-    grid.innerHTML = list.map(p => `<div class="card"><div class="thumb">${p.icon}</div><div class="title">${p.name}</div><div class="price">${p.price} ج.م</div><button onclick="addToCart(${p.id})">أضف للسلة</button></div>`).join("");
-  }
-
-  function addToCart(id) {
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-    const it = cart.find(x => x.id === id);
-    if (it) it.qty += 1; else cart.push({ ...p, qty: 1 });
     renderCart();
-    toggleCart(true);
-  }
-
-  function changeQty(id, d) {
-    const it = cart.find(x => x.id === id);
-    if (!it) return;
-    it.qty += d;
-    if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
-    renderCart();
-  }
-
-  function renderCart() {
-    const count = cart.reduce((s, i) => s + i.qty, 0);
-    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const cEl = document.getElementById("cartCount");
-    const tEl = document.getElementById("cartTotal");
-    const iEl = document.getElementById("cartItems");
-    if (cEl) cEl.textContent = count;
-    if (tEl) tEl.textContent = total;
-    if (iEl) iEl.innerHTML = cart.map(i => `<div style="font-size:.85rem">${i.name} × ${i.qty} — ${i.price * i.qty} ج.م <button onclick="changeQty(${i.id},-1)">-</button><button onclick="changeQty(${i.id},1)">+</button></div>`).join("");
-  }
-
-  function toggleCart(open) {
-    const el = document.getElementById("cartDrawer");
-    if (el) el.classList.toggle("open", open);
-  }
-
-  function sendWhatsAppOrder() {
-    if (!cart.length) return alert("أضف منتجاً واحداً على الأقل للسلة");
-    const name = document.getElementById("custName")?.value.trim() || "";
-    const phone = document.getElementById("custPhone")?.value.trim() || "";
-    const gov = document.getElementById("custGov")?.value || "";
-    const addr = document.getElementById("custAddr")?.value.trim() || "";
-    if (!name || !phone || !addr) return alert("اكتب الاسم والموبايل والعنوان");
-    const lines = cart.map(i => `- ${i.name} x ${i.qty} (${i.price * i.qty} ج.م)`).join("%0A");
-    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const msg = `طلب جديد - متجر EGYTECH%0Aالاسم: ${encodeURIComponent(name)}%0Aالموبايل: ${encodeURIComponent(phone)}%0Aالمحافظة: ${encodeURIComponent(gov)}%0Aالعنوان: ${encodeURIComponent(addr)}%0Aالمنتجات:%0A${encodeURIComponent(lines)}%0Aالإجمالي: ${total} ج.م`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
-  }
-
-  renderCats();
-  renderProducts();
-  renderCart();
-    </script>
+  </script>
+</body>
+</html>
